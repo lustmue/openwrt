@@ -14,7 +14,7 @@ config DROPBEAR_STATIC_BUILD
 config DROPBEAR_LEGACY_COMPAT
 	bool "Enable legacy options and features"
 	## TODO: remove "default y" in 2026
-	default y
+	default y if !SMALL_FLASH
 	help
 		Enable legacy options to be accessible.
 
@@ -250,7 +250,7 @@ config DROPBEAR_DELAY_HOSTKEY
 
 config DROPBEAR_SVR_AGENTFWD
 	bool "Authentication agent forwarding [SECURITY]"
-	default y
+	default y if !SMALL_FLASH
 	help
 		Enables support for authentication agent forwarding.
 
@@ -270,7 +270,7 @@ config DROPBEAR_SVR_AGENTFWD
 
 config DROPBEAR_SVR_REMOTETCPFWD
 	bool "Remote port forwarding: server -> client"
-	default y
+	default y if !SMALL_FLASH
 	help
 		Support remote port forwarding.
 
@@ -281,7 +281,7 @@ config DROPBEAR_SVR_REMOTETCPFWD
 
 config DROPBEAR_SVR_LOCALTCPFWD
 	bool "Local port forwarding: client -> server"
-	default y
+	default y if !SMALL_FLASH
 	help
 		Support local port forwarding.
 
@@ -292,7 +292,7 @@ config DROPBEAR_SVR_LOCALTCPFWD
 
 config DROPBEAR_SVR_LOCALSTREAMFWD
 	bool "Local port forwarding: client TCP socket -> server unix socket"
-	default y
+	default y if !SMALL_FLASH
 	help
 		Support local port forwarding to unix sockets.
 
@@ -334,7 +334,7 @@ config DROPBEAR_SFTPSERVER
 ## <CLIENT>
 menuconfig DROPBEAR_DBCLIENT
 	bool "dbclient (Dropbear SSH client)"
-	default y
+	default y if !SMALL_FLASH
 	help
 		Build dbclient, the Dropbear SSH client.
 
