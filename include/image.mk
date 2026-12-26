@@ -35,6 +35,8 @@ override NO_TRACE_MAKE:=$(_SINGLE)$(NO_TRACE_MAKE)
 ##
 exp_units = $(subst k, * 1024,$(subst m, * 1024k,$(subst g, * 1024m,$(1))))
 
+is_small_flash_image = $(if $(1),$(shell [ $$(($(call exp_units,$(1)))) -le 4194304 ] && echo 1))
+
 target_params = $(subst +,$(space),$*)
 param_get = $(patsubst $(1)=%,%,$(filter $(1)=%,$(2)))
 param_get_default = $(firstword $(call param_get,$(1),$(2)) $(3))
@@ -422,7 +424,7 @@ else
 	rm -rf $(mkfs_cur_target_dir).opkg $(mkfs_cur_target_dir).conf
 endif
 	$(call package_manifest,$(mkfs_cur_target_dir),1) > $(mkfs_cur_target_dir).manifest
-	$(call prepare_rootfs,$(mkfs_cur_target_dir),$(TOPDIR)/files)
+	$(call prepare_rootfs,$(mkfs_cur_target_dir),$(TOPDIR)/files,,$(filter @clean_ipkg,$(PACKAGES_$(call param_get,pkg,pkg=$(target_params)))))
 
 $(KDIR)/root.%: kernel_prepare
 	$(call Image/mkfs/$(word 1,$(target_params)),$(target_params))
@@ -622,6 +624,9 @@ define Device/Check/Common
       $$(if $$(CONFIG_PACKAGE_$$(pkg)),$$(pkg), \
         $$(if $$(_PROFILE_SET),$$(info WARNING: $(1): feed package '$$(pkg)' is not available, skipping it))))
     $$(eval $$(call merge_packages,_PACKAGES,$$(DEVICE_PACKAGES) $$(_FEED_PACKAGES) $$(call DEVICE_EXTRA_PACKAGES,$(1))))
+    ifeq ($(CONFIG_USE_APK),)
+      _PACKAGES += $$(if $$(call is_small_flash_image,$$(IMAGE_SIZE)),@clean_ipkg)
+    endif
     ROOTFS_ID/$(1) := $$(if $$(_PROFILE_SET),$$(call mkfs_packages_id,$$(_PACKAGES)))
     PACKAGES_$$(ROOTFS_ID/$(1)) := $$(_PACKAGES)
   endif
