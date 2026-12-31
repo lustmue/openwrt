@@ -664,6 +664,10 @@ config KERNEL_KPROBE_EVENTS
 	bool
 	default y if KERNEL_KPROBES
 
+config KERNEL_REGULATOR
+	bool "Enable voltage and current regulator support"
+	default y if REGULATOR_SUPPORT
+
 config KERNEL_BPF_EVENTS
 	bool "Compile the kernel with BPF event support"
 	select KERNEL_KPROBES
