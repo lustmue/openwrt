@@ -664,6 +664,11 @@ config KERNEL_KPROBE_EVENTS
 	bool
 	default y if KERNEL_KPROBES
 
+config KERNEL_BRIDGE_IGMP_SNOOPING
+	bool "Enable bridge IGMP/MLD snooping"
+	default y if !SMALL_FLASH
+	default n
+
 config KERNEL_BPF_EVENTS
 	bool "Compile the kernel with BPF event support"
 	select KERNEL_KPROBES
