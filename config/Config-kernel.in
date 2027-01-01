@@ -687,6 +687,10 @@ config KERNEL_BRIDGE_IGMP_SNOOPING
 	default y if !SMALL_FLASH
 	default n
 
+config KERNEL_REGULATOR
+	bool "Enable voltage and current regulator support"
+	default y if REGULATOR_SUPPORT
+
 config KERNEL_BPF_EVENTS
 	bool "Compile the kernel with BPF event support"
 	select KERNEL_KPROBES
