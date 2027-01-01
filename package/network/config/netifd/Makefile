@@ -15,7 +15,7 @@ PKG_LICENSE_FILES:=
 
 PKG_FLAGS:=nonshared
 PKG_BUILD_FLAGS:=lto
-PKG_CONFIG_DEPENDS += CONFIG_USE_UDEBUG
+PKG_CONFIG_DEPENDS += CONFIG_USE_UDEBUG CONFIG_NETIFD_UCODE
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -24,8 +24,28 @@ define Package/netifd
   SECTION:=base
   CATEGORY:=Base system
   DEPENDS:=+libuci +libnl-tiny +libubus +ubus +ubusd +jshn +libubox +USE_UDEBUG:libudebug \
-	+ucode +ucode-mod-fs +ucode-mod-ubus +ucode-mod-uloop +ucode-mod-uci
+	+NETIFD_UCODE:ucode +NETIFD_UCODE:ucode-mod-fs +NETIFD_UCODE:ucode-mod-ubus \
+	+NETIFD_UCODE:ucode-mod-uloop +NETIFD_UCODE:ucode-mod-uci
   TITLE:=OpenWrt Network Interface Configuration Daemon
+endef
+
+PKG_CONFIG_DEPENDS += CONFIG_NETIFD_UCODE
+
+define Package/netifd/config
+	config NETIFD_UCODE
+		bool "Enable embedded ucode support"
+		default y if !SMALL_FLASH
+		help
+		  Enable embedded ucode VM, wireless setup, and protocol handler
+		  support in netifd.
+endef
+
+define Package/netifd/config
+	config NETIFD_UCODE
+		bool "Enable embedded ucode support"
+		default !SMALL_FLASH
+		help
+		  Enable embedded ucode VM and protocol handler support in netifd.
 endef
 
 define Package/netifd/conffiles
@@ -40,7 +60,8 @@ TARGET_CFLAGS += \
 CMAKE_OPTIONS += \
 	-DLIBNL_LIBS=-lnl-tiny \
 	-DDEBUG=1 \
-	-DUDEBUG=$(if $(CONFIG_USE_UDEBUG),ON,OFF)
+	-DUDEBUG=$(if $(CONFIG_USE_UDEBUG),ON,OFF) \
+	-DUCODE=$(if $(CONFIG_NETIFD_UCODE),ON,OFF)
 
 define Package/netifd/install
 	$(INSTALL_DIR) $(1)/sbin
