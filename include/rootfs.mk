@@ -86,6 +86,12 @@ ifdef CONFIG_MINIFY_JSON
   endef
 endif
 
+ifdef CONFIG_MINIFY_UCODE
+  define minify_ucode
+	$(SCRIPT_DIR)/minify-ucode.py $(1)
+  endef
+endif
+
 define prepare_rootfs
 	$(if $(2),@if [ -d '$(2)' ]; then \
 		$(call file_copy,$(2)/.,$(1)); \
@@ -146,6 +152,7 @@ define prepare_rootfs
                         if [ ! -x $(1)/bin/opkg ]; then $(call clean_ipkg,$(1)); fi) \
         )
         $(call minify_json,$(1))
+        $(call minify_ucode,$(1))
 	$(call mklibs,$(1))
 	$(if $(SOURCE_DATE_EPOCH),find $(1)/ -mindepth 1 -execdir touch -hcd "@$(SOURCE_DATE_EPOCH)" "{}" +)
 	$(if $(SOURCE_DATE_EPOCH),touch -hcd "@$(SOURCE_DATE_EPOCH)" $(1))
