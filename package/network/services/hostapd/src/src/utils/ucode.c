@@ -10,10 +10,13 @@
 #include <linux/nl80211.h>
 #include <libubox/uloop.h>
 #include <ucode/compiler.h>
+#ifdef HAVE_UDEBUG
 #include <udebug.h>
+#endif
 
 static uc_value_t *registry;
 static uc_vm_t vm;
+#ifdef HAVE_UDEBUG
 static struct udebug ud;
 static struct udebug_buf ud_log, ud_nl[3];
 static const struct udebug_buf_meta meta_log = {
@@ -69,6 +72,7 @@ static struct udebug_ubus_ring udebug_rings[] = {
 };
 char *udebug_service;
 struct udebug_ubus ud_ubus;
+#endif
 
 uc_value_t *uc_wpa_printf(uc_vm_t *vm, size_t nargs)
 {
@@ -312,6 +316,7 @@ int wpa_ucode_call_prepare(const char *fname)
 	return 0;
 }
 
+#ifdef HAVE_UDEBUG
 static void udebug_printf_hook(int level, const char *fmt, va_list ap)
 {
 	udebug_entry_init(&ud_log);
@@ -419,6 +424,12 @@ uc_value_t *uc_wpa_udebug_set(uc_vm_t *vm, size_t nargs)
 
 	return ucv_boolean_new(true);
 }
+#else
+uc_value_t *uc_wpa_udebug_set(uc_vm_t *vm, size_t nargs)
+{
+	return ucv_boolean_new(true);
+}
+#endif
 
 uc_value_t *wpa_ucode_global_init(const char *name, uc_resource_type_t *global_type)
 {
