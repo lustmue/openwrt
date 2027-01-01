@@ -222,7 +222,8 @@ menu "Global build settings"
 		  Packages can opt-out via setting PKG_BUILD_FLAGS:=no-mold
 
 	config IPV6
-		def_bool y
+		bool "Enable IPv6 support"
+		default y
 
 	comment "Stripping options"
 
